@@ -31,7 +31,11 @@ class ValidateYaml():
         self.a = application
 
         # case where the yaml is an actual configuration file
-        if not isinstance(self.y, dict) and Path(self.y).resolve().is_file():
+        if not isinstance(self.y, dict):
+            if not Path(self.y).resolve().is_file():
+                fre_logger.error(f"YAML configuration file not found: {self.y}")
+                raise ValueError("YAML configuration file DNE. Fix path to proceed.")
+
             self.config_path = Path(self.y).resolve()
             self.config_data = None
 
