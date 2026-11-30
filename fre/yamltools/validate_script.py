@@ -1,4 +1,6 @@
 """
+Use the uwtools config validate tool to validate YAML configurations against
+a provided JSON schema.
 """
 import logging
 import subprocess
@@ -13,19 +15,20 @@ fre_logger = logging.getLogger(__name__)
 
 class ValidateYaml():
     """
+    Validate YAML configurations against a JSON schema.
+
+    If a json schema to validate against is not explicitly given,
+    the default behavior is to parse the yaml (provided the application
+    name) and retrieve the schema specified.
+ 
+    :ivar y: is the YAML configuration
+    :vartype y: str | dictionary
+    :ivar js: is the .json schema file to validate against
+    :vartype js: str
+    :ivar a: is the application name
+    :vartype a: str
     """
     def __init__(self, yaml, json_schema, application):
-        """
-
-        :param self:
-        :type self:
-        :param yaml: is a combined, resolved yaml configuration
-        :type yaml: str | dictionary
-        :param json_schema: is a .json schema file to validate against 
-        :type json_schema: str
-        :param application: is the application name
-        :type application:
-        """
         self.y = yaml
         self.js = json_schema
         self.a = application
@@ -59,9 +62,10 @@ class ValidateYaml():
 
     def validate(self):
         """
-        :param self:
-        :type self:
-        :raises: 
+        Use the uw config validate tool to validate the yaml information against
+        the json schema.
+
+        :raises ValueError: if config.validate passes False and the YAML is not valid 
         """
         use_uwtools_logger()
         if self.js is None:
@@ -91,15 +95,14 @@ class ValidateYaml():
 
 def validate_subtool(yaml: Union[str, dict], json_schema: str, application: str):
     """
-    Validate the YAML file against the json schema. If a json schema to
-    validate against is not explicitly given, the default behavior is to
-    parse the yaml, provided the application name, and retrieve the
-    schema specified.
+    Validate the YAML file against the JSON schema. 
 
     :param yaml: is the YAML file to validate
     :type yaml: string or dictionary
     :param json_schema: is the json schema to validate the YAML against
     :type json_schema: string
+    :raises ValueError: if neither --json-schema or --application are passed and
+                        if --json-schema and --application are both passed
     """
     if not json_schema and not application:
         fre_logger.error("If no explicit json schema is specified (through --json-schema), "
