@@ -19,33 +19,35 @@ class ValidateYaml():
 
         :param self:
         :type self:
-        :param yaml:
-        :type yaml: str or dictionary
-        :param json_schema:
-        :type json_schema:
-        :param application:
+        :param yaml: is a combined, resolved yaml configuration
+        :type yaml: str | dictionary
+        :param json_schema: is a .json schema file to validate against 
+        :type json_schema: str
+        :param application: is the application name
         :type application:
         """
         self.y = yaml
-        self.s = json_schema
+        self.js = json_schema
         self.a = application
 
-        # if not dictionary
+        # case where the yaml is an actual configuration file
         if not isinstance(self.y, dict) and Path(self.y).resolve().is_file():
             self.config_path = Path(self.y).resolve()
             self.config_data = None
 
-            if self.s is None:
+            if self.js is None:
                 fre_logger.warning("NO SCHEMA FILE GIVEN, PARSING YAML BY DEFAULT")
                 yml_dict = helpers.yaml_load(self.config_path)
                 self.schema_url = yml_dict.get(application).get("schema").get("repo")
                 self.schema_version = yml_dict.get(application).get("schema").get("version")
                 self.schema_file = yml_dict.get(application).get("schema").get("file")
+
+        # case where the yaml information is loaded and parsed as a dictionary
         else:
             self.config_path = None
             self.config_data = self.y
 
-            if self.s is None:
+            if self.js is None:
                 fre_logger.warning("NO SCHEMA FILE GIVEN, PARSING YAML BY DEFAULT")
                 self.schema_url = self.y.get(application).get("schema").get("repo")
                 self.schema_version = self.y.get(application).get("schema").get("version")
@@ -53,42 +55,59 @@ class ValidateYaml():
 
     def validate(self):
         """
+        :param self:
+        :type self:
+        :raises: 
         """
         use_uwtools_logger()
-        if self.s is None:
+        if self.js is None:
             with TemporaryDirectory(prefix = "fre-schema-") as tmp_dir:
                 schema = subprocess.run( ['git', 'clone', f'--branch={self.schema_version}', self.schema_url,
                                            f'{tmp_dir}/gfdl_msd_schema'], capture_output = True,
                                            text = True, check = True)
-                uhm = f" {self.schema_url}, file: {self.schema_file}"
+                schema_info = f" {self.schema_url}, file: {self.schema_file}"
                 result = config.validate(schema_file = Path(f'{tmp_dir}/gfdl_msd_schema/FRE/{self.schema_file}'),
                                          config_data = self.config_data,
                                          config_path = self.config_path,
                                          stdin_ok=False)
         else:
-            uhm = Path(self.s).resolve()
-            result = config.validate(schema_file = uhm,
+            schema_info = Path(self.js).resolve()
+            result = config.validate(schema_file = schema_info,
                                      config_data = self.config_data,
                                      config_path = self.config_path,
                                      stdin_ok=False)
 
-####raise will onyl look nice if the yaml is a file, NOT a dict
+####raise will only look nice if the yaml is a file, NOT a dict
         if not result:
             fre_logger.error("")
             fre_logger.error("*** ERR: YAML CONFIG NOT VALID AGAINST SCHEMA ***")
             fre_logger.error(f"     - YAML CONFIG: {self.config_path}")
-            fre_logger.error(f"     - SCHEMA: {uhm}")
+            fre_logger.error(f"     - SCHEMA: {schema_info}")
             raise ValueError(f"*** FIX YAML CONFIGURATION TO CONTINUE ***")
 
 def validate_subtool(yaml: Union[str, dict], json_schema: str, application: str):
     """
-    Validate the YAML file against the json schema. 
+    Validate the YAML file against the json schema. If a json schema to
+    validate against is not explicitly given, the default behavior is to
+    parse the yaml, provided the application name, and retrieve the
+    schema specified.
 
     :param yaml: is the YAML file to validate
     :type yaml: string or dictionary
     :param json_schema: is the json schema to validate the YAML against
     :type json_schema: string
     """
+    if not json_schema and not application:
+        fre_logger.error("If no explicit json schema is specified (through --json-schema), "
+                         "the user must pass --application [application name] for the validate "
+                         "subtool to discover which schema to validate against through the YAML.")
+        raise ValueError(" *** MUST PASS EITHER --json-schema OR --application ***")
+    elif json_schema and application:
+        fre_logger.error("Both --json-schema AND application were passed and may conflict. The option "
+                         "--application is used to parse the yaml to find the schema file to validate "
+                         "against. Please specify one or the other.")
+        raise ValueError(" *** MUST PASS EITHER --json-schema OR --application ***")
+
     # initiliaze object 
     init_obj = ValidateYaml(yaml, json_schema, application)
 

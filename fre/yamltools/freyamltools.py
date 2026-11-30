@@ -38,7 +38,7 @@ def combine(yamls, experiment, platform, target, output, no_clean):
     # if not piped from fre list yamls
     yaml_paths = []
     if yamls:
-        fre_logger.info("NOT PIPED IN COMBINE")
+        fre_logger.info("NOT PIPED")
         yaml_paths = yamls
     else:
         fre_logger.info("PIPED")
