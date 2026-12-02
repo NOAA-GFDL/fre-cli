@@ -12,7 +12,7 @@ def test_vars_fixture():
     """
     container_modelroot = "/apps"
     fre_path = Path(__file__).resolve().parents[2]
-    bm_template_path = f"{fre_path}/mkmf/templates/ncrc5-intel-classic.mk"
+    bm_template_path = f"{fre_path}/mkmf/templates/linux-intel-oneapi.mk"
     container_template_path = f"{container_modelroot}/mkmf/templates/hpcme-intel21.mk"
 
     return {
@@ -51,7 +51,7 @@ def test_mktemplate_name(test_variables):
     Test that the right template_path is constructed if just the template
     name is given for a bare-metal build.
     """
-    template_path = make_helpers.get_mktemplate_path(mk_template = "ncrc5-intel-classic.mk",
+    template_path = make_helpers.get_mktemplate_path(mk_template = 'linux-intel-oneapi.mk',
                                                      model_root = None,
                                                      container_flag = False)
     assert all(["/mkmf/templates" in template_path,
