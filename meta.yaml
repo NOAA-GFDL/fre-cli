@@ -24,7 +24,8 @@ requirements:
     - python>=3.11
     - noaa-gfdl::analysis_scripts==0.0.1
     - noaa-gfdl::catalogbuilder==2026.02.01
-    - conda-forge::cdo>=2
+    # CDO 2.6.5 fails seasonal means with time bounds (taxisWithBounds).
+    - conda-forge::cdo>=2,<2.6
     - conda-forge::cftime
     - conda-forge::click>=8.2
     - conda-forge::cylc-flow>=8.4
