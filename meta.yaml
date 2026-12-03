@@ -47,7 +47,6 @@ test:
     - fre.app
     - fre.catalog
     - fre.check
-    - fre.cmor
     - fre.list_
     - fre.make
     - fre.pp
@@ -58,7 +57,6 @@ test:
     - fre app --help
     - fre catalog --help
     - fre check --help
-    - fre cmor --help
     - fre list --help
     - fre make --help
     - fre pp --help
