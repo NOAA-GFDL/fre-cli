@@ -22,7 +22,6 @@ requirements:
     - wheel
   run:
     - python>=3.11
-    - noaa-gfdl::analysis_scripts==0.0.1
     - noaa-gfdl::catalogbuilder==2026.02.01
     - conda-forge::cdo>=2
     - conda-forge::cftime
