@@ -23,7 +23,7 @@ requirements:
   run:
     - python>=3.11
     - noaa-gfdl::catalogbuilder==2026.02.01
-    - conda-forge::cdo>=2
+    - conda-forge::cdo>=2,<2.6
     - conda-forge::cftime
     - conda-forge::click>=8.2
     - conda-forge::cylc-flow>=8.4
