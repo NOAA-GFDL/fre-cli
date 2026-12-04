@@ -29,9 +29,7 @@ fre_logger = logging.getLogger(__name__)
                        "run": ".run.frerun.run_cli",
                        "yamltools": ".yamltools.freyamltools.yamltools_cli",
                        "make": ".make.fremake.make_cli",
-                       "app": ".app.freapp.app_cli",
-                       "cmor": ".cmor.frecmor.cmor_cli",
-                       "analysis": ".analysis.freanalysis.analysis_cli"},
+                        "app": ".app.freapp.app_cli"},
     help = click.style(
         "'fre' is the main CLI click group. It houses the other tool groups as lazy subcommands.",
         fg = 'cyan')
