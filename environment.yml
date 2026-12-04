@@ -2,13 +2,12 @@ name: fre-cli
 channels:
   - conda-forge
   - noaa-gfdl
-  - ufs-community
 dependencies:
   - python>=3.11
   - pip
   - noaa-gfdl::analysis_scripts==0.0.1
   - noaa-gfdl::catalogbuilder==2026.02.01
-  - conda-forge::cdo>=2
+  - conda-forge::cdo>2.6
   - conda-forge::cftime
   - conda-forge::click>=8.2
   - conda-forge::cylc-flow>=8.4
@@ -26,4 +25,4 @@ dependencies:
   - conda-forge::pyyaml
   - conda-forge::xarray>=2024.*
   - conda-forge::netcdf4>=1.7.*
-  - ufs-community::uwtools>=2.20.0
+  - conda-forge::uwtools>=2.20.0

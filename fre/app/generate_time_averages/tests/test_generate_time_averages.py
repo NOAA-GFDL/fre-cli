@@ -8,7 +8,8 @@ import shutil
 
 import pytest
 import numpy as np
-from netCDF4 import Dataset
+import cftime
+from netCDF4 import Dataset, date2num, num2date
 
 from fre.app.generate_time_averages import generate_time_averages as gtas
 
@@ -271,6 +272,56 @@ def test_compare_fre_cli_to_cdo():
 
     non_zero_count = np.count_nonzero( diff_pytools_cdo_timavg[:] )
     assert not( (non_zero_count > 0.) or (non_zero_count < 0.) ), "non-zero diffs between cdo / frepytools were found"
+
+
+@pytest.mark.parametrize("calendar", ["standard", "360_day"])
+@pytest.mark.parametrize("with_bounds", [True, False])
+def test_cdo_seasonal_values_and_time_bounds(tmp_path, calendar, with_bounds):
+    """Seasonal climatologies preserve values and inputs with or without bounds."""
+    infile = tmp_path / "monthly.nc"
+    outfile = tmp_path / "seasonal.nc"
+    dates = [cftime.datetime(year, month, 15, calendar=calendar)
+             for year in (2000, 2001) for month in range(1, 13)]
+    values = np.arange(24, dtype=np.float64)
+    with Dataset(infile, "w") as dataset:
+        dataset.createDimension("time", None)
+        dataset.createDimension("lat", 1)
+        dataset.createDimension("lon", 1)
+        time_var = dataset.createVariable("time", "f8", ("time",))
+        time_var.units = "days since 2000-01-01"
+        time_var.calendar = calendar
+        time_var[:] = date2num(dates, time_var.units, calendar)
+        dataset.createVariable("lat", "f8", ("lat",))[:] = [0]
+        dataset["lat"].units = "degrees_north"
+        dataset.createVariable("lon", "f8", ("lon",))[:] = [0]
+        dataset["lon"].units = "degrees_east"
+        dataset.createVariable("temperature", "f8", ("time", "lat", "lon"))[:] = values[:, None, None]
+        if with_bounds:
+            dataset.createDimension("bnds", 2)
+            bounds = dataset.createVariable("time_bnds", "f8", ("time", "bnds"))
+            starts = [cftime.datetime(date.year, date.month, 1, calendar=calendar) for date in dates]
+            ends = [cftime.datetime(date.year + (date.month == 12), date.month % 12 + 1, 1,
+                                    calendar=calendar) for date in dates]
+            bounds[:] = np.column_stack([date2num(starts, time_var.units, calendar),
+                                          date2num(ends, time_var.units, calendar)])
+            time_var.bounds = "time_bnds"
+
+    original = infile.read_bytes()
+    assert gtas.generate_time_average(str(infile), str(outfile), "cdo", unwgt=True, avg_type="seas") == 0
+    assert infile.read_bytes() == original
+    with Dataset(outfile) as dataset:
+        output_dates = num2date(dataset["time"][:], dataset["time"].units, calendar)
+        seasons = ((12, 1, 2), (3, 4, 5), (6, 7, 8), (9, 10, 11))
+        assert len(output_dates) == 4
+        for date, value in zip(output_dates, dataset["temperature"][:, 0, 0]):
+            months = next(season for season in seasons if date.month in season)
+            expected = values[[date.month in months for date in dates]].mean()
+            np.testing.assert_allclose(value, expected)
+            assert date == [source_date for source_date in dates if source_date.month in months][-1]
+        bounds = dataset[dataset["time"].bounds][:]
+        assert bounds.shape == (4, 2)
+        assert np.all(bounds[:, 0] <= dataset["time"][:])
+        assert np.all(dataset["time"][:] <= bounds[:, 1])
 
 
 def test_compare_unwgt_fre_cli_to_unwgt_cdo():
