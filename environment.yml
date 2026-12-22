@@ -6,8 +6,8 @@ dependencies:
   - python>=3.11
   - pip
   - noaa-gfdl::catalogbuilder==2026.02.01
-  # CDO 2.6.5 fails seasonal means with time bounds (taxisWithBounds).
-  - conda-forge::cdo>=2,<2.6
+  # CDO 2.6.5/2.6.6 yseasmean cannot write output (conda-forge/cdo-feedstock#190).
+  - conda-forge::cdo>=2.6.1,!=2.6.5,!=2.6.6
   - conda-forge::cftime
   - conda-forge::click>=8.2
   - conda-forge::cylc-flow>=8.4
