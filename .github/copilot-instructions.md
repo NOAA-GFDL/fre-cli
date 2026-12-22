@@ -65,7 +65,7 @@ pylint --fail-under 7.00 --max-line-length 120 --max-args 6 -ry --ignored-module
 
 **Command pattern**: `fre [tool] [sub-command] [options]`
 
-**Available tools**: `analysis`, `app`, `catalog`, `check`, `list`, `make`, `pp`, `run`, `yamltools`
+**Available tools**: `app`, `catalog`, `check`, `list`, `make`, `pp`, `run`, `yamltools`
 
 ## Critical Notes
 
