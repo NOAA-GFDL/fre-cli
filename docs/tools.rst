@@ -67,9 +67,7 @@ arguments expect sub-arguments.
 ``fre cmor``
 ============
 
-* Deprecated, see ``fremor`` `here <https://github.com/NOAA-GFDL/fremor>`_
-
-please use ``NOAA-GFDL/fremor``
+* Removed. Use the standalone ``fremor`` tool from `NOAA-GFDL/fremor <https://github.com/NOAA-GFDL/fremor>`_ instead.
 
 
 ``fre make``
