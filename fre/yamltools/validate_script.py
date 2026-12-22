@@ -70,12 +70,12 @@ class ValidateYaml():
         """
         if not self.a:
             fre_logger.error("No application name passed.")
-            raise ValueError(f"If no schema file is specified, the application name must be ",
-                              "passed to determine which schema to validate against.")
+            raise ValueError("If no schema file is specified, the application name must be ",
+                             "passed to determine which schema to validate against.")
         if not self.ymldict.get(self.a):
             fre_logger.error("Application name %s does not exist in the YAML.", self.a)
-            fre_logger.error(f"Possible applications to choose from: {self.ymldict.keys()}")
-            raise ValueError(f"Pass the correct application name.")
+            fre_logger.error("Possible applications to choose from: %s", self.ymldict.keys())
+            raise ValueError("Pass the correct application name.")
 
         fre_logger.warning("NO SCHEMA FILE GIVEN, PARSING YAML BY DEFAULT")
         schema_url = self.ymldict.get(self.a).get("schema").get("repo")
