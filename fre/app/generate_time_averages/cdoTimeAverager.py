@@ -70,7 +70,10 @@ class cdoTimeAverager(timeAverager):
 
         elif self.avg_type == 'seas':
             fre_logger.info('seasonal time-averages requested.')
-            _cdo.yseasmean(input = infile, output = outfile, returnCdf = True)
+            # CDO 2.6's seasonal writer omits the bounds definition. A one-step
+            # mean initializes it without changing seasonal values or timestamps.
+            _cdo.timselmean("1", input = f"-yseasmean {infile}", output = outfile,
+                           options = "--timestat_date last", returnCdf = True)
             fre_logger.info('done averaging over seasons.')
 
         elif self.avg_type == 'month':
