@@ -78,18 +78,18 @@ class ValidateYaml():
             raise ValueError("Pass the correct application name.")
 
         fre_logger.warning("NO SCHEMA FILE GIVEN, PARSING YAML BY DEFAULT")
-        schema_url = self.ymldict.get(self.a).get("schema").get("repo")
+        schema_url = self.ymldict.get(self.a).get("schema").get("repository")
         schema_version = self.ymldict.get(self.a).get("schema").get("version")
-        schema_file = self.ymldict.get(self.a).get("schema").get("file")
+        schema_filepath = self.ymldict.get(self.a).get("schema").get("file_path")
 
         use_uwtools_logger()
         with TemporaryDirectory(prefix = "fre-schema-") as tmp_dir:
             subprocess.run( ['git', 'clone', f'--branch={schema_version}', schema_url,
-                                       f'{tmp_dir}/gfdl_msd_schema'], capture_output = True,
+                                       f'{tmp_dir}/schema'], capture_output = True,
                                        text = True, check = True)
 #            #maybe for some better error message
-#            schema_info = f" {self.schema_url}, file: {self.schema_file}"
-            result = config.validate(schema_file = Path(f'{tmp_dir}/gfdl_msd_schema/FRE/{schema_file}'),
+#            schema_info = f" {self.schema_url}, file: {self.schema_filepath}"
+            result = config.validate(schema_file = Path(f'{tmp_dir}/schema/{schema_filepath}'),
                                      config_data = self.config_data,
                                      config_path = self.config_path,
                                      stdin_ok=False)
@@ -113,17 +113,18 @@ def validate_subtool(yaml: Union[str, dict], json_schema: str, application: str)
         fre_logger.error("If no explicit json schema is specified (through --json-schema), "
                          "the user must pass --application [application name] for the validate "
                          "subtool to discover which schema to validate against through the YAML.")
-        raise ValueError(" *** MUST PASS EITHER --json-schema OR --application ***")
+        raise ValueError("*** MUST PASS EITHER --json-schema OR --application ***")
     if json_schema and application:
         fre_logger.error("Both --json-schema AND application were passed and may conflict. The option "
                          "--application is used to parse the yaml to find the schema file to validate "
                          "against. Please specify one or the other.")
-        raise ValueError(" *** MUST PASS EITHER --json-schema OR --application ***")
+        raise ValueError("*** MUST PASS EITHER --json-schema OR --application ***")
 
     # initiliaze object
     init_obj = ValidateYaml(yaml, json_schema, application)
 
     # validate the yaml against the json schema
+    fre_logger.info("Validating YAML information...")
     if json_schema:
         result = init_obj.validate_schema_provided()  #this will use provided schema
     else:
@@ -132,7 +133,7 @@ def validate_subtool(yaml: Union[str, dict], json_schema: str, application: str)
     ### Error msg will really only look nice if the yaml is a file, NOT a dict
     if not result:
         fre_logger.error("")
-        fre_logger.error("*** ERR: YAML CONFIG NOT VALID AGAINST SCHEMA ***")
+        fre_logger.error("*** ERR: YAML CONFIG NOT VALID ***")
         fre_logger.error("     - YAML CONFIG: %s", yaml)
 
         if json_schema:
@@ -142,5 +143,6 @@ def validate_subtool(yaml: Union[str, dict], json_schema: str, application: str)
 
         raise ValueError("*** FIX YAML CONFIGURATION TO CONTINUE ***")
 
+    fre_logger.info("    YAML dictionary VALID.")
 
 ################HOW TO CONSTRAIN OR GIVE GOOD ERROR MESSAGE FOR APPLICATION.....
