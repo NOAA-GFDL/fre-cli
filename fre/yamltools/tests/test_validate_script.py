@@ -95,6 +95,7 @@ def schema_example(tmp_path):
 
 def test_valid_ymlfile_with_schema(resolved_ymlfile_example, schema_example):
     """
+    Validate the yaml file with a provided schema.
     """
     vs.validate_subtool(yaml = resolved_ymlfile_example,
                         json_schema = schema_example,
@@ -103,7 +104,7 @@ def test_valid_ymlfile_with_schema(resolved_ymlfile_example, schema_example):
 @pytest.mark.xfail(reason="yml schema inconsistent until we like schema section in yaml for validation")
 def test_valid_ymlfile_without_schema(caplog, tmp_path):
     """
-    parsing yml for schema
+    Validate yaml FILE with "--application" passed to parse the YAML for the schema.
     """
     test_ymls = Path("fre/yamltools/tests/yamls")
     yamls = (f"{test_ymls}/model.yaml,"
@@ -124,9 +125,9 @@ def test_valid_ymlfile_without_schema(caplog, tmp_path):
     assert "Validating YAML information..." in caplog.text
     assert "YAML dictionary VALID." in caplog.text
 
-#############################################
 def test_ymldict_schema(ymldict_example, schema_example):
     """
+    Validate the yaml dictionary with a provided schema
     """
     vs.validate_subtool(yaml = ymldict_example,
                         json_schema = schema_example,
@@ -135,6 +136,7 @@ def test_ymldict_schema(ymldict_example, schema_example):
 @pytest.mark.xfail(reason="yml schema inconsistent until we like schema section in yaml for validation")
 def test_ymldict_noschema(ymldict_example):
     """
+    Validate yaml dictionary with "--application" passed to parse the YAML for the schema.
     """
     test_ymls = Path("fre/yamltools/tests/yamls")
     yamls = (f"{test_ymls}/model.yaml,"
@@ -155,9 +157,9 @@ def test_ymldict_noschema(ymldict_example):
     assert "Validating YAML information..." in caplog.text
     assert "YAML dictionary VALID." in caplog.text
 
-#############################################
 def test_schema_and_application_passed(ymldict_example, schema_example):
     """
+    both schema and application passed
     """
     with pytest.raises(ValueError, match = "MUST PASS EITHER --json-schema OR --application"):
         vs.validate_subtool(yaml = ymldict_example,
@@ -166,15 +168,16 @@ def test_schema_and_application_passed(ymldict_example, schema_example):
 
 def test_noschema_noapplication(ymldict_example, schema_example):
     """
+    no schema or application passed
     """
     with pytest.raises(ValueError, match = "MUST PASS EITHER --json-schema OR --application"):
         vs.validate_subtool(yaml = ymldict_example,
                             json_schema = None,
                             application = None)
 
-#############################################
 def test_invalid_yml(ymldict_example, caplog):
     """
+    yml is not valid against schema
     """
     with pytest.raises(ValueError, match = "FIX YAML CONFIGURATION TO CONTINUE"):
         vs.validate_subtool(yaml = ymldict_example,
@@ -183,19 +186,18 @@ def test_invalid_yml(ymldict_example, caplog):
 
 #    assert "ERR: YAML CONFIG NOT VALID" in caplog.text
 
-#############################################
 def test_missing_ymlfile(tmp_path, schema_example):
     """
+    yaml file dne
     """
     with pytest.raises(ValueError, match = "YAML configuration file DNE. Fix path to proceed."):
         vs.validate_subtool(yaml = tmp_path/"dne.yaml",
                             json_schema = schema_example,
                             application = None)
 
-#############################################
-# no application/wrong app name
 def test_wrong_application_name(ymldict_example, caplog):
     """
+    wrong application name
     """
     with pytest.raises(ValueError, match = "Pass the correct application name."):
         vs.validate_subtool(yaml = ymldict_example,

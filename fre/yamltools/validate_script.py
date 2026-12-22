@@ -68,10 +68,6 @@ class ValidateYaml():
         Use the uw config validate tool to validate the yaml information against
         the json schema.
         """
-        if not self.a:
-            fre_logger.error("No application name passed.")
-            raise ValueError("If no schema file is specified, the application name must be ",
-                             "passed to determine which schema to validate against.")
         if not self.ymldict.get(self.a):
             fre_logger.error("Application name %s does not exist in the YAML.", self.a)
             fre_logger.error("Possible applications to choose from: %s", self.ymldict.keys())
