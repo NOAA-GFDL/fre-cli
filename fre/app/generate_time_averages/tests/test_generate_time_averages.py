@@ -326,6 +326,41 @@ def test_cdo_seasonal_values_and_time_bounds(tmp_path, calendar, with_bounds, as
         assert np.all(dataset["time"][:] <= bounds[:, 1])
 
 
+@pytest.mark.parametrize("infile,var", [
+    pytest.param(FULL_TEST_FILE_PATH, VAR, id="atmos"),
+    pytest.param(TWO_TEST_FILE_NAMES, "tos", id="merged_ocean"), ])
+def test_cdo_seasonal_matches_numpy(tmp_path, infile, var):
+    """CDO seasonal climatologies of the model test data match a numpy seasonal mean and carry time bounds."""
+    outfile = tmp_path / "seasonal.nc"
+    assert gtas.generate_time_average(infile, str(outfile), "cdo", unwgt=True, avg_type="seas") == 0
+
+    months, data = [], []
+    for path in infile if isinstance(infile, list) else [infile]:
+        with Dataset(path) as dataset:
+            time_var = dataset["time"]
+            calendar = getattr(time_var, "calendar", "standard")
+            months += [date.month for date in num2date(time_var[:], time_var.units, calendar)]
+            data.append(dataset[var][:])
+    months = np.array(months)
+    data = np.ma.concatenate(data)
+
+    seasons = ((12, 1, 2), (3, 4, 5), (6, 7, 8), (9, 10, 11))
+    with Dataset(outfile) as dataset:
+        time_var = dataset["time"]
+        output_months = [date.month for date in num2date(time_var[:], time_var.units, calendar)]
+        assert len(output_months) == 4
+        for step, month in enumerate(output_months):
+            season = next(season for season in seasons if month in season)
+            expected = data[np.isin(months, season)].mean(axis=0)
+            actual = dataset[var][step]
+            np.testing.assert_array_equal(np.ma.getmaskarray(actual), np.ma.getmaskarray(expected))
+            np.testing.assert_allclose(actual.compressed(), expected.compressed(), rtol=1e-5, atol=1e-6)
+        bounds = dataset[time_var.bounds][:]
+        assert bounds.shape == (4, 2)
+        assert np.all(bounds[:, 0] <= time_var[:])
+        assert np.all(time_var[:] <= bounds[:, 1])
+
+
 def test_compare_unwgt_fre_cli_to_unwgt_cdo():
     '''
     compares fre_cli pkg answer to cdo pkg answer
