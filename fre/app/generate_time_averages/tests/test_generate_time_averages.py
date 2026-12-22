@@ -276,7 +276,8 @@ def test_compare_fre_cli_to_cdo():
 
 @pytest.mark.parametrize("calendar", ["standard", "360_day"])
 @pytest.mark.parametrize("with_bounds", [True, False])
-def test_cdo_seasonal_values_and_time_bounds(tmp_path, calendar, with_bounds):
+@pytest.mark.parametrize("as_list", [False, True])
+def test_cdo_seasonal_values_and_time_bounds(tmp_path, calendar, with_bounds, as_list):
     """Seasonal climatologies preserve values and inputs with or without bounds."""
     infile = tmp_path / "monthly.nc"
     outfile = tmp_path / "seasonal.nc"
@@ -307,7 +308,8 @@ def test_cdo_seasonal_values_and_time_bounds(tmp_path, calendar, with_bounds):
             time_var.bounds = "time_bnds"
 
     original = infile.read_bytes()
-    assert gtas.generate_time_average(str(infile), str(outfile), "cdo", unwgt=True, avg_type="seas") == 0
+    gtas_infile = [str(infile)] if as_list else str(infile)
+    assert gtas.generate_time_average(gtas_infile, str(outfile), "cdo", unwgt=True, avg_type="seas") == 0
     assert infile.read_bytes() == original
     with Dataset(outfile) as dataset:
         output_dates = num2date(dataset["time"][:], dataset["time"].units, calendar)

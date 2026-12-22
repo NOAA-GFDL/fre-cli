@@ -40,6 +40,11 @@ class cdoTimeAverager(timeAverager):
 
         fre_logger.info('python-cdo version is %s', cdo.__version__)
 
+        # generate_time_average only merges lists of more than one file
+        if isinstance(infile, (list, tuple)) and len(infile) == 1:
+            infile = infile[0]
+        infile = str(infile)
+
         _cdo = Cdo()
 
         wgts_sum = 0
