@@ -40,4 +40,4 @@ def status_subtool(experiment = None, platform = None, target = None):
     try:
         subprocess.run(cmd, shell=True, check=True, timeout=TIMEOUT_SECS)
     except:
-        raise Exception(f"FAILED: subprocess call to- cylc workflow-state {name}")
+        raise Exception(f"FAILED: subprocess call to- cylc workflow-state {workflow_name}")
