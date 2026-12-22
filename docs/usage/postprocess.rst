@@ -5,7 +5,7 @@ Bronx plug-in refineDiag and analysis scripts can also be used, and a reimagined
 
 In the future, output NetCDF files will be rewritten by CMOR by default, ready
 for publication to community archives (e.g. ESGF). Presently, standalone CMOR
-tooling is available as ``fre cmor``.
+tooling is available as ``fremor`` (https://github.com/NOAA-GFDL/fremor).
 
 By default, an intake-esm-compatible data catalog is generated and updated,
 containing a programmatic metadata-enriched searchable interface to the

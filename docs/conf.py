@@ -46,7 +46,6 @@ autodoc_mock_imports = [
     'boto3',
     'pytest',
     'metomi',
-    'analysis_scripts',
 ]
 
 # -- Options for HTML output -------------------------------------------------
