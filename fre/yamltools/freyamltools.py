@@ -49,12 +49,11 @@ def combine(yamls, experiment, platform, target, output, no_clean):
 @yamltools_cli.command()
 @click.option("-y", "--yaml",
               type=str,
-              help="Combined, resolved YAML file to be used for parsing",
+              help="Final combined and resolved YAML file",
               required=True)
 @click.option("-js", "--json-schema",
               type=str,
               help="JSON schema file used to validate the YAML")
-#              required=True)
 @click.option("-a", "--application",
               type=str,
               help="Application name - only need to pass if you don't pass schema")
