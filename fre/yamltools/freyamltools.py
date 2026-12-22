@@ -44,7 +44,7 @@ def combine(yamls, experiment, platform, target, output, no_clean):
         fre_logger.info("PIPED")
         yaml_paths = sys.stdin.read().strip()
         if not yaml_paths:
-            raise click.UsageError("Missing YAML input")
+            raise click.UsageError("Missing YAML input. Pipe failure - contact the FRE team for assistance.")
 
     combine_yamls_script.yamltools_combine_subtool(yaml_paths, experiment, platform, target, output, no_clean)
 
