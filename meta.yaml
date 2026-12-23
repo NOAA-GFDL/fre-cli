@@ -22,9 +22,9 @@ requirements:
     - wheel
   run:
     - python>=3.11
-    - noaa-gfdl::analysis_scripts==0.0.1
     - noaa-gfdl::catalogbuilder==2026.02.01
-    - conda-forge::cdo>=2
+    # CDO 2.6.5/2.6.6 yseasmean cannot write output (conda-forge/cdo-feedstock#190).
+    - conda-forge::cdo>=2.6.1,!=2.6.5,!=2.6.6
     - conda-forge::cftime
     - conda-forge::click>=8.2
     - conda-forge::cylc-flow>=8.4
@@ -38,7 +38,7 @@ requirements:
     - conda-forge::pyyaml
     - conda-forge::xarray>=2024.*
     - conda-forge::netcdf4>=1.7.*
-    - ufs-community::uwtools>=2.20.0
+    - conda-forge::uwtools
 
 test:
   source_files:
@@ -48,7 +48,6 @@ test:
     - fre.app
     - fre.catalog
     - fre.check
-    - fre.cmor
     - fre.list_
     - fre.make
     - fre.pp
@@ -59,7 +58,6 @@ test:
     - fre app --help
     - fre catalog --help
     - fre check --help
-    - fre cmor --help
     - fre list --help
     - fre make --help
     - fre pp --help
