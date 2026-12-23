@@ -51,7 +51,7 @@ def combine(yamls, experiment, platform, target, output, no_clean):
 @yamltools_cli.command()
 @click.option("-y", "--yaml",
               type=str,
-              help="Final combined and resolved YAML file",
+              help="YAML configuration to validate",
               required=True)
 @click.option("-js", "--json-schema",
               type=str,
