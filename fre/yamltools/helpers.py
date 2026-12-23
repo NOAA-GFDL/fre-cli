@@ -4,8 +4,10 @@
 import json
 import logging
 import os
+from contextlib import contextmanager
 from pathlib import Path
 from jsonschema import validate
+from uwtools.api.logging import use_uwtools_logger
 import fre
 
 from . import *
@@ -142,3 +144,28 @@ def validate_yaml(yaml, schema_path):
         raise ValueError("    YAML dictionary NOT VALID.\n")
     finally:
         fre_logger.setLevel(former_log_level)
+
+@contextmanager
+def uwtools_logger():
+    """
+    Temporarily use uwtools logger
+    """
+    # Save current root logger handlers and level
+    # uwtools logger changes level
+    root_logger = logging.getLogger()
+    original_handlers = list(root_logger.handlers)
+    original_level = root_logger.level
+
+    use_uwtools_logger()
+    ## Execute code within the 'with' block when using this function
+    ## ('with change_directories(path):'), then go back to the original
+    ## directory
+    # 'yield': used to create generators (special types of iterators that allow
+    #                                     for lazy value production; produces
+    #                                     values at time of iteration)
+    try:
+        yield
+    finally:
+        # Restore root logger state back to original
+        root_logger.handlers = original_handlers
+        root_logger.setLevel(original_level)

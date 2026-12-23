@@ -30,3 +30,11 @@ To access YAML examples, clone the fre-cli repository:
         - `-t, --target [target]`
         - `-o, --output [path to output file]`
         - `--no-clean`
+
+- `fre yamltools validate [options]`
+   - Purpose:
+        - Validates a YAML configuration file against a JSON schema
+   - Options:
+        - `-y, --yaml [yaml configuration to validate`
+        - `-js, --json-schema [JSON schema file used for validation`
+        - `-a, --application [application name defined in YAML`

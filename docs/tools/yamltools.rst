@@ -1,4 +1,4 @@
-``combine-yamls``
+``combine``
 -----------------
 
 ``fre yamltools combine [options]``
@@ -12,3 +12,13 @@
         - ``-t, --target [target]``
         - ``-o, --output [path to output file]``
         - ``--no-clean``
+
+``validate``
+-----------------
+
+``fre yamltools validate [options]``
+   - Purpose: Validates a YAML configuration against a JSON schema.
+   - Options:
+        - ``-y, --yaml [yaml configuration to validate]``
+        - ``-js,  --json-schema [json schema file used to validate]``
+        - ``-a, --application [application name]``

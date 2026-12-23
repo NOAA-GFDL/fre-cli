@@ -38,18 +38,18 @@ def test_cli_fre_yamltools_opt_dne():
     result = runner.invoke(fre.fre, args=["yamltools", "optionDNE"])
     assert result.exit_code == 2
 
-def test_cli_fre_yamltools_combine_help():
-    ''' fre yamltools '''
+def test_cli_fre_yamltools_combine():
+    ''' fre yamltools combine '''
     result = runner.invoke(fre.fre, args=["yamltools", "combine"])
-    assert result.exit_code == 0
+    assert result.exit_code == 2
 
 def test_cli_fre_yamltools_combine_help():
-    ''' fre yamltools '''
+    ''' fre yamltools combine --help '''
     result = runner.invoke(fre.fre, args=["yamltools", "combine", "--help"])
     assert result.exit_code == 0
 
 def test_cli_fre_yamltools_combine_opt_dne():
-    ''' fre yamltools '''
+    ''' fre yamltools combine optionDNE'''
     result = runner.invoke(fre.fre, args=["yamltools", "combine", "optionDNE"])
     assert result.exit_code == 2
 
@@ -67,3 +67,18 @@ def test_cli_fre_yamltools_NOT_piped_from_list(caplog):
     result = runner.invoke(fre.fre, args=["-v", "yamltools", "combine", "-y", "fre/yamltools/tests/yamls/model.yaml,fre/yamltools/tests/yamls/settings.yaml"])
     assert result.exit_code == 0
     assert "NOT PIPED" in caplog.text
+
+def test_cli_fre_yamltools_validate():
+    ''' fre yamltools validate '''
+    result = runner.invoke(fre.fre, args=["yamltools", "validate"])
+    assert result.exit_code == 2
+
+def test_cli_fre_yamltools_validate_help():
+    ''' fre yamltools validate --help '''
+    result = runner.invoke(fre.fre, args=["yamltools", "validate", "--help"])
+    assert result.exit_code == 0
+
+def test_cli_fre_yamltools_validate_opt_dne():
+    ''' fre yamltools validate optionDNE '''
+    result = runner.invoke(fre.fre, args=["yamltools", "validate", "optionDNE"])
+    assert result.exit_code == 2
