@@ -134,7 +134,7 @@ def test_ymldict_schema(ymldict_example, schema_example):
                         application = None)
 
 @pytest.mark.xfail(reason="yml schema inconsistent until we like schema section in yaml for validation")
-def test_ymldict_noschema(ymldict_example):
+def test_ymldict_noschema(ymldict_example, caplog):
     """
     Validate yaml dictionary with "--application" passed to parse the YAML for the schema.
     """

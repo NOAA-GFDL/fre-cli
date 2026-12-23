@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Union
 from tempfile import TemporaryDirectory
 from uwtools.api import config
-from uwtools.api.logging import use_uwtools_logger
 from fre.yamltools import helpers
 
 fre_logger = logging.getLogger(__name__)
@@ -57,10 +56,11 @@ class ValidateYaml():
         the json schema.
         """
         schema = Path(self.js).resolve()
-        result = config.validate(schema_file = schema,
-                                 config_data = self.config_data,
-                                 config_path = self.config_path,
-                                 stdin_ok=False)
+        with helpers.uwtools_logger():
+            result = config.validate(schema_file = schema,
+                                     config_data = self.config_data,
+                                     config_path = self.config_path,
+                                     stdin_ok=False)
         return result
 
     def validate_schema_unprovided(self):
@@ -74,21 +74,24 @@ class ValidateYaml():
             raise ValueError("Pass the correct application name.")
 
         fre_logger.warning("NO SCHEMA FILE GIVEN, PARSING YAML BY DEFAULT")
+        if not self.ymldict.get(self.a).get("schema"):
+            raise ValueError(f"*** ERR: 'schema' section does not exist in the YAML under application {self.a} ***")
+
         schema_url = self.ymldict.get(self.a).get("schema").get("repository")
         schema_version = self.ymldict.get(self.a).get("schema").get("version")
         schema_filepath = self.ymldict.get(self.a).get("schema").get("file_path")
 
-        use_uwtools_logger()
         with TemporaryDirectory(prefix = "fre-schema-") as tmp_dir:
             subprocess.run( ['git', 'clone', f'--branch={schema_version}', schema_url,
                                        f'{tmp_dir}/schema'], capture_output = True,
                                        text = True, check = True)
 #            #maybe for some better error message
 #            schema_info = f" {self.schema_url}, file: {self.schema_filepath}"
-            result = config.validate(schema_file = Path(f'{tmp_dir}/schema/{schema_filepath}'),
-                                     config_data = self.config_data,
-                                     config_path = self.config_path,
-                                     stdin_ok=False)
+            with helpers.uwtools_logger():
+                result = config.validate(schema_file = Path(f'{tmp_dir}/schema/{schema_filepath}'),
+                                         config_data = self.config_data,
+                                         config_path = self.config_path,
+                                         stdin_ok=False)
         return result
 
 def validate_subtool(yaml: Union[str, dict], json_schema: str, application: str):

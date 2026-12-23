@@ -20,7 +20,7 @@ from typing import Optional
 from tempfile import TemporaryDirectory
 from uwtools.api import config
 from uwtools.api.logging import use_uwtools_logger
-from fre.yamltools.helpers import output_yaml, clean_yaml, check_fre_version
+from fre.yamltools.helpers import output_yaml, clean_yaml, check_fre_version, uwtools_logger
 
 fre_logger = logging.getLogger(__name__)
 
@@ -103,25 +103,12 @@ class MergeYamls():
             #if not final_yaml_dict:
             #    raise ValueError("YAML configuration could not be cleaned (experiments)")
 
-        # Save current root logger handlers and level
-        # uwtools logger changes level
-        root_logger = logging.getLogger()
-        original_handlers = list(root_logger.handlers)
-        original_level = root_logger.level
-
-        # Get nice uw tools cli output
-        # This does however, change the logging level
-        use_uwtools_logger()
-
-        ###  SHOULD BE RESOLVED BUT THIS IS TO CATCH ANY UNRESOLVED JUST IN CASE AND OUTPUT TO FILE IF SPECIFIED ##
-        ## uw config realize: resolve final yaml
-        config.realize(input_config = final_yaml_dict,
-                       values_needed = True,
-                       total = True)
-
-        # 3. Restore root logger state back to original
-        root_logger.handlers = original_handlers
-        root_logger.setLevel(original_level)
+        with uwtools_logger():
+            ###  SHOULD BE RESOLVED BUT THIS IS TO CATCH ANY UNRESOLVED JUST IN CASE AND OUTPUT TO FILE IF SPECIFIED ##
+            ## uw config realize: resolve final yaml
+            config.realize(input_config = final_yaml_dict,
+                           values_needed = True,
+                           total = True)
 
         if self.o:
             out_path = Path.cwd()/self.o
