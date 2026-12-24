@@ -27,6 +27,7 @@ dependencies = [
         'click',
         'cylc-flow',
         'cylc-rose',
+        'filelock',
         'jsonschema',
         'metomi-rose',
         'netCDF4',

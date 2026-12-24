@@ -33,6 +33,34 @@ def test_create_tar_archive_contains_work_files(tmp_path):
         assert archive.extractfile(input_member).read() == b"staged output"
 
 
+def test_acquire_lock_uses_filelock_and_releases_it(tmp_path):
+    lock_target = tmp_path / "experiment.history"
+
+    for _ in range(2):
+        with output_stager.acquire_lock(lock_target):
+            assert Path(f"{lock_target}.lock").exists()
+
+
+def test_acquire_lock_reports_contention(tmp_path, monkeypatch):
+    acquired = {}
+
+    class ContendedFileLock:
+        def __init__(self, _path):
+            pass
+
+        def acquire(self, timeout):
+            acquired["timeout"] = timeout
+            raise output_stager.Timeout(timeout)
+
+    monkeypatch.setattr(output_stager, "FileLock", ContendedFileLock)
+    lock_target = tmp_path / "experiment.history"
+
+    with pytest.raises(click.ClickException, match="locked by another process"):
+        with output_stager.acquire_lock(lock_target):
+            pass
+    assert acquired["timeout"] == output_stager.LOCK_TIMEOUT_SECONDS
+
+
 #def test_output_stager_cli_creates_archive(tmp_path, monkeypatch):
 #    work_dir = tmp_path / "work"
 #    arch_dir = tmp_path / "archive"

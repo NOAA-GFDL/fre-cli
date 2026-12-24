@@ -8,7 +8,6 @@ from datetime import datetime
 import logging
 import os
 from pathlib import Path
-import shutil
 import socket
 import subprocess
 import sys
@@ -16,8 +15,11 @@ import tarfile
 from typing import Optional
 
 import click
+from filelock import FileLock, Timeout
 
 fre_logger = logging.getLogger(__name__)
+
+LOCK_TIMEOUT_SECONDS = 600
 
 @dataclass(frozen=True)
 class RunContext:
@@ -116,23 +118,13 @@ def create_tar_archive(work_dir: Path, arch_dir: Path) -> None:
 
 @contextmanager
 def acquire_lock(lock_target: Path):
-    """Acquire and release a file lock using the system lockfile utility if available."""
+    """Acquire and release a file lock using Python's filelock package."""
 
-    lock_binary = shutil.which("lockfile")
     lock_file = Path(f"{lock_target}.lock")
-
-    if not lock_binary:
-        # We should NOT error out just because we cant call the locking utility
-        fre_logger.warning(
-            "WARNING: File locking utility 'lockfile' is missing on this host"
-        )
-        yield
-        return
-
-    cmd = [lock_binary, "-60", "-r", "10", "-l", "58200", str(lock_file)]
+    lock = FileLock(lock_file)
     try:
-        subprocess.run(cmd, check=True, capture_output=True, text=True)
-    except subprocess.CalledProcessError as exc:
+        lock.acquire(timeout=LOCK_TIMEOUT_SECONDS)
+    except Timeout as exc:
         fre_logger.error(
             "*ERROR*: The target '%s' is locked by another process",
             lock_target,
@@ -144,7 +136,7 @@ def acquire_lock(lock_target: Path):
     try:
         yield
     finally:
-        lock_file.unlink(missing_ok=True)
+        lock.release()
 
 @click.command()
 @click.option("--mode", required=True,
