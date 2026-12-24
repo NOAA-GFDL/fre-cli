@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
@@ -17,7 +18,7 @@ from typing import Optional
 import click
 from filelock import FileLock, Timeout
 
-fre_logger = logging.getLogger(__name__)
+fre_logger = logging.getLogger(__name__) 
 
 LOCK_TIMEOUT_SECONDS = 600
 
@@ -117,7 +118,7 @@ def create_tar_archive(work_dir: Path, arch_dir: Path) -> None:
 
 
 @contextmanager
-def acquire_lock(lock_target: Path):
+def acquire_lock(lock_target: Path) -> Iterator[None]:
     """Acquire and release a file lock using Python's filelock package."""
 
     lock_file = Path(f"{lock_target}.lock")
