@@ -18,7 +18,7 @@ from typing import Optional
 import click
 from filelock import FileLock, Timeout
 
-fre_logger = logging.getLogger(__name__) 
+fre_logger = logging.getLogger(__name__)
 
 LOCK_TIMEOUT_SECONDS = 600
 
